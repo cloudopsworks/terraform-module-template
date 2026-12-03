@@ -520,9 +520,11 @@ Key rules:
     `variables-*.tf` does not match the template-owned `variables.tf`.
     ```sh
     # 1. Uncommenting every configuration line in each block before a variable must give valid YAML
-    #    (documentation, continuation and separator lines are dropped)
-    awk '/^#/ { buf = buf $0 "\n"; next } /^variable / { printf "%s---\n", buf } { buf = "" }' variables-*.tf \
-      | sed -E -e 's/^# ( *([A-Za-z0-9_][A-Za-z0-9_.-]*:( |$)|- ))/\1/' -e '/^#/d' | yq ea '.' >/dev/null
+    #    (skip the 8-line copyright header in each file and drop documentation and separators)
+    tf_yaml() { awk 'FNR == 1 { buf = "" } FNR <= 8 { next } /^#/ { buf = buf $0 "\n"; next }
+      /^variable / { printf "%s---\n", buf } { buf = "" }' variables-*.tf \
+      | sed -E -e 's/^# ( *([A-Za-z0-9_][A-Za-z0-9_.-]*:( |$)|- ))/\1/' -e '/^#/d'; }
+    tf_yaml | yq ea '.' >/dev/null
     # 2. No indented comments, and comments start with "# " or "## " or are a lone "#"; this must print nothing
     grep -nE '^[[:space:]]+#|^(#[^ #]|##[^ ])' variables-*.tf
     # 3. Documentation paragraphs follow the Comment format rules at column 0
@@ -540,9 +542,8 @@ Key rules:
       !/^#/ { if (doc) print FILENAME":"FNR": documentation not closed with a lone \"#\""; doc = 0 }
       { prev = $0 }' variables-*.tf
     # 4. The .tf blocks and .boilerplate/inputs.yaml must describe the same key paths; this must print nothing
-    tf_keys() { awk '/^#/ { buf = buf $0 "\n"; next } /^variable / { printf "%s---\n", buf } { buf = "" }' variables-*.tf \
-      | sed -E -e 's/^# ( *([A-Za-z0-9_][A-Za-z0-9_.-]*:( |$)|- ))/\1/' -e '/^#/d' \
-      | yq ea '. as $d ireduce ({}; . * $d)' -o=props | sed -E 's/ = .*//' | grep -vE '^(#|$)' | sort; }
+    tf_keys() { tf_yaml | yq ea '. as $d ireduce ({}; . * $d)' -o=props \
+      | sed -E 's/ = .*//' | grep -vE '^(#|$)' | sort; }
     yaml_keys() { sed -E -e 's/^([[:space:]]*)# ([a-z0-9_][A-Za-z0-9_.-]*:( |$)|- )/\1\2/' \
       -e '/^[[:space:]]*#/d' .boilerplate/inputs.yaml | yq -o=props | sed -E 's/ = .*//' | grep -vE '^(#|$)' | sort; }
     diff <(tf_keys) <(yaml_keys)
