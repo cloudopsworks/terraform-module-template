@@ -14,6 +14,7 @@ This document provides instructions for AI Agents working with the implementatio
  - Azure
  - MongoDB Atlas
  - Github
+ - DigitalOcean
 - **Not a template when:** under the following conditions, the repository is not a template 
   - The repository contains a `versions.tf` file at the root level, indicating that it has been initialized for a specific provider.
   - The repository has a `.cloudopsworks/.provider` file indicating the current provider in use.
@@ -35,10 +36,12 @@ This document provides instructions for AI Agents working with the implementatio
   - For Azure: `tronador project init azurerm --allow-network`
   - For MongoDB Atlas: `tronador project init mongodb --allow-network`
   - For Github: `tronador project init github --allow-network`
+  - For DigitalOcean: `tronador project init digitalocean --allow-network` (requires a Tronador CLI release with the DigitalOcean selector)
   - The initialization process for each cloud will copy its boilerplate files to the root module.
   - If a `versions.tf` file exists (e.g., from `.cloudopsworks/boilerplate/aws`, `gcp`, `azurerm`, or any other supported provider), the module is already initialized and under development.
   - You can check the current provider in `.cloudopsworks/.provider`.
   - You can modify `versions.tf` to include additional providers to help with the resolution of your task.
+  - DigitalOcean scaffolds declare `digitalocean/digitalocean`, take an explicit `digitalocean_region` slug (for example, `nyc3`) for naming, and use the shared `org`, `spoke_def`, and tag inputs. `local.all_tags` is a map of metadata, not a list of DigitalOcean tag names; convert it only in implementations that need provider-specific tags. Configure credentials and the backend in the calling Terraform/OpenTofu or Terragrunt root, not in the reusable module.
 - **Avoid creating spurious configuration files**:
     - Do not create any configuration files that are not required for the task at hand.
     - Only create files that are necessary for the specific functionality being implemented.
