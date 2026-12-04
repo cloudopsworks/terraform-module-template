@@ -1,3 +1,14 @@
+<!--
+##
+# (c) 2021-2026
+#     Cloud Ops Works LLC - https://cloudops.works/
+#     Find us on:
+#       GitHub: https://github.com/cloudopsworks
+#       WebSite: https://cloudops.works
+#     Distributed Under Apache v2.0 License
+#
+-->
+
 # AI Agents Guidelines
 
 This document provides instructions for AI Agents working with the implementations of this Terraform module template.
@@ -42,6 +53,8 @@ This document provides instructions for AI Agents working with the implementatio
   - You can check the current provider in `.cloudopsworks/.provider`.
   - You can modify `versions.tf` to include additional providers to help with the resolution of your task.
   - DigitalOcean scaffolds declare `digitalocean/digitalocean`, take an explicit `digitalocean_region` slug (for example, `nyc3`) for naming, and use the shared `org`, `spoke_def`, and tag inputs. `local.all_tags` is a map of metadata, not a list of DigitalOcean tag names; convert it only in implementations that need provider-specific tags. Configure credentials and the backend in the calling Terraform/OpenTofu or Terragrunt root, not in the reusable module.
+  - For a **Terragrunt project** that consumes modules, use the [Terragrunt project template](https://github.com/cloudopsworks/terragrunt-project-template) and run `tronador project init` there. In a project-template release that supports DigitalOcean, select `digitalocean` as the target and `spaces` if the existing state bucket is in DigitalOcean Spaces. The module selector `tronador project init digitalocean` does not initialize project state.
+  - `DEPLOY_GCP_CREDENTIALS` is the GitHub Actions secret for GCP deployment callers. Keep it in the calling workflow's secret configuration; it is not a module input and is not needed for module CI validation.
 - **Avoid creating spurious configuration files**:
     - Do not create any configuration files that are not required for the task at hand.
     - Only create files that are necessary for the specific functionality being implemented.
