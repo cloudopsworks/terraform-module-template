@@ -48,7 +48,7 @@ This document provides instructions for AI Agents working with the implementatio
   - The initialization process for each cloud will copy its boilerplate files to the root module.
   - If a `versions.tf` file exists (e.g., from `.cloudopsworks/boilerplate/aws`, `gcp`, `azurerm`, or any other supported provider), the module is already initialized and under development.
   - You can check the current provider in `.cloudopsworks/.provider`.
-  - You can modify `versions.tf` to include additional providers to help with the resolution of your task.
+  - You can modify `versions.tf` to include additional providers to help with the resolution of your task. Add every provider to the `required_providers` block of **both** `versions.tf` and `versions.tofu`: OpenTofu ignores `versions.tf` when `versions.tofu` exists, and Terraform does not read `.tofu` files. `versions.tf` keeps `required_version` for Terraform; `versions.tofu` uses the `language { compatible_with { opentofu = ... } }` block instead.
   - DigitalOcean scaffolds declare `digitalocean/digitalocean`, take an explicit `digitalocean_region` slug (for example, `nyc3`) for naming, and use the shared `org`, `spoke_def`, and tag inputs. `local.all_tags` is a map of metadata, not a list of DigitalOcean tag names; convert it only in implementations that need provider-specific tags. Configure credentials and the backend in the calling Terraform/OpenTofu or Terragrunt root, not in the reusable module.
   - For a **Terragrunt project** that consumes modules, use the [Terragrunt project template](https://github.com/cloudopsworks/terragrunt-project-template) and run `tronador project init` there. In a project-template release that supports DigitalOcean, select `digitalocean` as the target and `spaces` if the existing state bucket is in DigitalOcean Spaces. The module selector `tronador project init digitalocean` does not initialize project state.
   - `DEPLOY_GCP_CREDENTIALS` is the GitHub Actions secret for GCP deployment callers. Keep it in the calling workflow's secret configuration; it is not a module input and is not needed for module CI validation.
@@ -164,7 +164,7 @@ do **not** follow later boilerplate changes on their own.
 |------|------|
 | `variables.tf`, `locals-vars.tf`, `locals.tf` | Read-only. |
 | Provider files, for example `aws.tf`, `google.tf`, `azurerm.tf`, `mongodb.tf`, `variables-azurerm.tf`, `variables-digitalocean.tf` | Read-only. |
-| `versions.tf` | Editable. Add providers here when the module needs them. |
+| `versions.tf`, `versions.tofu` | Editable. Add providers to both files when the module needs them, and keep their `required_providers` blocks identical. |
 
 When an upgrade changes `.cloudopsworks/boilerplate/**`, compare the rendered templates
 with these root files and report any difference to the operator. Do not hand-edit the
