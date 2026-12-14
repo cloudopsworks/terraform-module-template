@@ -86,6 +86,26 @@ This document provides instructions for AI Agents working with the implementatio
   #     Distributed Under Apache v2.0 License
   #
   ```
+- **Copyright header outside `.tf` and `.tofu` files**: For the files below, follow this table.
+  Do not add the header to a file just because nearby files carry it.
+
+  | Path | Copyright header |
+  |------|------------------|
+  | `.boilerplate/boilerplate.yml` | **Required.** The file must start with the mandatory header, written with `#` comments. |
+  | `.boilerplate/inputs.yaml`, `.boilerplate/terragrunt.hcl`, `.boilerplate/local-tags.json` | **Forbidden**, at the top of the file and anywhere else in it. `terragrunt scaffold` copies these files into every operator's deployment directory. |
+  | `.github/dependabot.yml`, `.github/secret_scanning.yml` | **Forbidden**, at the top of the file and anywhere else in it. Keep only the short comments that describe the file. |
+
+  Workflows under `.github/workflows/` do carry the header. That is not a reason to add it to
+  the files above. Validation: before committing, both checks must pass. Run them from the
+  module root:
+  ```sh
+  # 1. boilerplate.yml carries the header; this must print nothing
+  grep -qE 'Cloud Ops Works' .boilerplate/boilerplate.yml || echo ".boilerplate/boilerplate.yml: missing copyright header"
+  # 2. No forbidden file contains any part of the header; this must print nothing
+  grep -lE 'Cloud Ops Works|\(c\) 20[0-9]{2}|Distributed Under Apache' \
+    .boilerplate/inputs.yaml .boilerplate/terragrunt.hcl .boilerplate/local-tags.json \
+    .github/dependabot.yml .github/secret_scanning.yml 2>/dev/null
+  ```
 - **Outputs**:
   - Place all module outputs in `outputs.tf` at the root of the module.
   - Every `outputs.tf` must start with the mandatory copyright header.
